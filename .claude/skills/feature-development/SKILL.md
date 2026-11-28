@@ -1,71 +1,33 @@
 ---
 name: feature-development
-description: Workflow for planning and implementing a feature in Pulse. Use when the user asks to add, build, or change a feature, endpoint, or screen. Covers clarifying scope, a short plan, vertical-slice implementation, testing, and review.
+description: Workflow for building a new feature in Pulse, or a change that adds new user-facing behavior. Writes a short spec in specs/<feature>.md, gets approval, then implements. Not for bug fixes, refactors, or small tweaks.
 ---
 
 # Feature Development
 
-Follow these phases in order. Keep each lightweight — a small feature needs a small plan.
+## 1. Spec → `specs/<feature>.md`
 
-## 1. Understand
+Copy the shape of `specs/feedback.md`. If the feature already has a spec, edit it instead of starting a new one. Keep it proportional: a small feature gets a few lines per section.
 
-- Restate the feature in 1–2 sentences: who it's for and what outcome they get.
-- Read `CLAUDE.md` and the nearby existing code (similar feature, same layer) to learn the patterns in use.
-- List open questions. If any are product decisions that change the design, **ask the user before planning**. Otherwise pick the simplest sensible default and state it.
+- **Summary:** who it's for and what they get.
+- **Acceptance criteria:** testable bullets with IDs (`XX-1`, `XX-2`). Include validation failures, plus loading, empty, and error states.
+- **API:** method, path, body, success, errors.
+- **Data:** the migration, if any.
+- **Decisions:** non-obvious choices and why.
+- **Out of scope:** ideas noted instead of built.
+- **Open questions:** product decisions to ask the user about. Otherwise pick the simplest sensible default and say so.
+- **Tasks:** a short checklist, bottom up (DB → server → client → verify).
 
-## 2. Plan
+**Stop and get approval before writing code.**
 
-Write a short plan in chat (no plan file unless the user asks). Include:
+## 2. Implement
 
-- **Scope:** what's in, and explicitly what's out (defer nice-to-haves).
-- **Data:** new/changed tables or fields.
-- **API:** endpoints, request/response shapes, error cases.
-- **UI:** screens/components and their states (loading, empty, error).
-- **Files:** which files will be created or changed, by layer.
-- **Tests:** what will be covered.
+- Follow the feedback feature's shape (see CLAUDE.md). Write tests with the code.
+- Pause for review twice: after the server side (with its tests passing), and after the client side.
+- If the spec turns out to be wrong, update it before changing course.
 
-Then **wait for user approval** before writing code, unless the change is trivial (a few lines, one file).
+## 3. Close
 
-## 3. Implement — vertical slice, bottom up
-
-Build one thin working slice end to end rather than all layers at once:
-
-1. **DB:** migration + query functions in `server/src/db/`.
-2. **Schema:** Zod schemas in `server/src/schemas/`.
-3. **Service:** business logic in `server/src/services/`.
-4. **Controller + route:** wire the endpoint; validate input; use the shared error shape.
-5. **Client API + hook:** function in `lib/api` or the feature folder, TanStack Query hook.
-6. **UI:** feature components, then page wiring. Handle loading/empty/error.
-
-Rules while implementing:
-- Follow the layer boundaries in `CLAUDE.md`; no SQL in controllers, no `req/res` in services.
-- Reuse existing utilities and patterns. Don't add dependencies without asking.
-- Don't build beyond the agreed scope. Note follow-up ideas instead.
-
-## 4. Test
-
-- Write tests alongside each layer as you go: service unit tests, API tests for the happy path and main failures, UI tests for key user behavior.
-- Run typecheck, lint, and tests. Fix failures at the root cause.
-
-## 5. Verify
-
-- Run the app and exercise the feature as a user would, including an error case. If you can't run it, say so explicitly.
-- Review your own diff: remove debug code, unused imports, and anything outside scope.
-
-## 6. Wrap up
-
-Report briefly:
-- What was built and where (key files).
-- How it was verified (commands run, results — including any failures or skipped checks).
-- Deferred items or follow-ups.
-
-Commit only when the user asks.
-
-## Checklist
-
-- [ ] Scope confirmed; plan approved (if non-trivial)
-- [ ] Layers respected, patterns followed
-- [ ] Input validated; errors use the shared shape
-- [ ] Loading / empty / error states handled
-- [ ] Tests added and passing; typecheck and lint clean
-- [ ] No unrelated changes or new unrequested dependencies
+- Run typecheck and tests in both packages. Exercise the feature in the running app, including one error case. If you can't, say so.
+- In the spec, set the status to `Implemented`, remove the Tasks checklist, and list any untested criteria under "Known gaps".
+- Report the key files changed and the verification results.
