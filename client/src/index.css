@@ -5,5 +5,10 @@ form { display: grid; gap: 12px; margin-bottom: 24px; }
 label { display: grid; gap: 4px; font-weight: 600; }
 textarea, select, button { font: inherit; padding: 8px; }
 ul { list-style: none; padding: 0; display: grid; gap: 8px; }
+.feedback-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.feedback-item > div { min-width: 0; overflow-wrap: anywhere; }
+.icon-button { display: flex; flex-shrink: 0; background: none; border: 1px solid transparent; border-radius: 6px; color: #666; cursor: pointer; }
+.icon-button:hover:not(:disabled) { color: #b00020; border-color: #e2e4e8; }
+.icon-button:disabled { opacity: 0.4; cursor: default; }
 .error { color: #b00020; }
 .meta { color: #666; font-size: 0.85rem; }

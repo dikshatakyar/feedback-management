@@ -28,6 +28,11 @@ export function createFeedbackRepo(db: Db) {
         `SELECT ${COLUMNS} FROM feedback ORDER BY id DESC`,
       ) as Feedback[];
     },
+
+    /** Returns false when no row has that id. */
+    remove(id: number): boolean {
+      return db.run('DELETE FROM feedback WHERE id = ?', [id]).changes > 0;
+    },
   };
 }
 

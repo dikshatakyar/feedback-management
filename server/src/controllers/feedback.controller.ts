@@ -10,5 +10,10 @@ export function createFeedbackController(service: FeedbackService) {
     res.json(service.list());
   };
 
-  return { create, list };
+  const remove: RequestHandler = (req, res) => {
+    service.remove(Number(req.params.id));
+    res.status(204).end();
+  };
+
+  return { create, list, remove };
 }

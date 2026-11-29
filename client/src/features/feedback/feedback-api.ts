@@ -11,5 +11,8 @@ export type NewFeedback = Pick<Feedback, 'message' | 'rating'>;
 
 export const listFeedback = () => apiRequest<Feedback[]>('/feedback');
 
+export const deleteFeedback = (id: number) =>
+  apiRequest<void>(`/feedback/${id}`, { method: 'DELETE' });
+
 export const createFeedback = (input: NewFeedback) =>
   apiRequest<Feedback>('/feedback', { method: 'POST', body: JSON.stringify(input) });
