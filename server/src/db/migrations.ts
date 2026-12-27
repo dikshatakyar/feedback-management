@@ -10,5 +10,12 @@ export const migrations: string[] = [
   // Add sentiment analysis column to feedback table.
   // Sentiment is automatically calculated from the message text.
   // Values: 'positive', 'negative', or 'neutral'.
-  `ALTER TABLE feedback ADD COLUMN sentiment TEXT CHECK (sentiment IN ('positive', 'negative', 'neutral'))`,
+  // DEFAULT 'neutral' ensures pre-existing rows have a valid sentiment.
+  // Backfill updates historical data based on rating as a reasonable heuristic.
+  `ALTER TABLE feedback ADD COLUMN sentiment TEXT DEFAULT 'neutral' CHECK (sentiment IN ('positive', 'negative', 'neutral'));
+   UPDATE feedback SET sentiment = CASE
+     WHEN rating >= 4 THEN 'positive'
+     WHEN rating <= 2 THEN 'negative'
+     ELSE 'neutral'
+   END WHERE sentiment = 'neutral'`,
 ];

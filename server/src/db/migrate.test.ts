@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import sqlite from "node-sqlite3-wasm";
 import { openDatabase } from "./database.js";
 import { migrate } from "./migrate.js";
 import { migrations } from "./migrations.js";
@@ -51,5 +52,37 @@ describe("migrate", () => {
         "invalid",
       ])
     ).toThrow();
+  });
+
+  it("backfills sentiment for pre-existing feedback based on rating", () => {
+    // Simulate migration scenario: start with migration 1 only
+    const db = new sqlite.Database(":memory:") as ReturnType<typeof openDatabase>;
+
+    // Run only migration 1
+    db.exec(migrations[0]);
+    db.exec("PRAGMA user_version = 1");
+
+    // Insert feedback without sentiment column (pre-migration 2)
+    db.run("INSERT INTO feedback (message, rating) VALUES (?, ?)", ["Great job!", 5]);
+    db.run("INSERT INTO feedback (message, rating) VALUES (?, ?)", ["Okay experience", 3]);
+    db.run("INSERT INTO feedback (message, rating) VALUES (?, ?)", ["Terrible service", 1]);
+    db.run("INSERT INTO feedback (message, rating) VALUES (?, ?)", ["Love it!", 4]);
+    db.run("INSERT INTO feedback (message, rating) VALUES (?, ?)", ["Bad", 2]);
+
+    // Run migration 2
+    db.exec(migrations[1]);
+    db.exec("PRAGMA user_version = 2");
+
+    // Verify backfill logic: rating >= 4 → positive, rating <= 2 → negative, else → neutral
+    const feedback = db.all("SELECT rating, sentiment FROM feedback ORDER BY id") as Array<{
+      rating: number;
+      sentiment: string;
+    }>;
+
+    expect(feedback[0]).toEqual({ rating: 5, sentiment: "positive" }); // rating 5 → positive
+    expect(feedback[1]).toEqual({ rating: 3, sentiment: "neutral" }); // rating 3 → neutral
+    expect(feedback[2]).toEqual({ rating: 1, sentiment: "negative" }); // rating 1 → negative
+    expect(feedback[3]).toEqual({ rating: 4, sentiment: "positive" }); // rating 4 → positive
+    expect(feedback[4]).toEqual({ rating: 2, sentiment: "negative" }); // rating 2 → negative
   });
 });
