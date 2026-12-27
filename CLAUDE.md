@@ -6,7 +6,22 @@ Stack: React 18 + Vite + TanStack Query / Express 5 + Zod / SQLite (`node-sqlite
 
 ## Commands
 
-In `server/` (port 3001) and `client/` (Vite proxies `/api` to the server): `npm run dev`, `npm run typecheck`, `npm test`. Server only: `npm run seed`. No linter; typecheck + tests are the gate.
+**Root commands** (runs on both workspaces):
+
+- `npm run typecheck` — Type check server + client
+- `npm run lint` — Lint all TypeScript files
+- `npm run lint:fix` — Auto-fix linting issues
+- `npm run format` — Format all code with Prettier
+- `npm test` — Run all tests
+
+**Per-workspace** (`server/` and `client/`):
+
+- `npm run dev` — Start dev server (server: port 3001, client: Vite proxies `/api`)
+- `npm run typecheck` — Type check this workspace
+- `npm test` — Run tests for this workspace
+- Server only: `npm run seed` — Seed database
+
+**Quality gates**: Pre-commit hooks run typecheck, lint, and format automatically. CI should run typecheck + lint + test.
 
 ## Patterns
 
@@ -24,3 +39,4 @@ The feedback feature is the reference implementation. Copy its shape for new wor
 
 - Ask when a product decision is ambiguous. Don't add features, dependencies, or abstractions that weren't asked for.
 - Run `npm run typecheck` and `npm test` in each affected package before declaring work done, and report results honestly.
+- Linting and formatting are enforced automatically via pre-commit hooks. Use `npm run lint:fix` and `npm run format` to clean up code before committing.

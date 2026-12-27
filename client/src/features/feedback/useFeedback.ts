@@ -1,9 +1,9 @@
-import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { createFeedback, deleteFeedback, listFeedback } from './feedback-api';
+import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { createFeedback, deleteFeedback, listFeedback } from "./feedback-api";
 
-const KEY = ['feedback'];
-const DELETE_KEY = ['feedback', 'delete'];
+const KEY = ["feedback"];
+const DELETE_KEY = ["feedback", "delete"];
 
 export const useFeedbackList = () => useQuery({ queryKey: KEY, queryFn: listFeedback });
 
@@ -29,7 +29,7 @@ export function useDeleteFeedback() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: KEY }),
   });
   const deletingIds = useMutationState({
-    filters: { mutationKey: DELETE_KEY, status: 'pending' },
+    filters: { mutationKey: DELETE_KEY, status: "pending" },
     select: (mutation) => mutation.state.variables as number,
   });
 

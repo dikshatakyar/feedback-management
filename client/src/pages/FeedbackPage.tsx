@@ -1,6 +1,6 @@
-import { FeedbackForm } from '../features/feedback/FeedbackForm';
-import { FeedbackList } from '../features/feedback/FeedbackList';
-import { useDeleteFeedback, useFeedbackList } from '../features/feedback/useFeedback';
+import { FeedbackForm } from "../features/feedback/FeedbackForm";
+import { FeedbackList } from "../features/feedback/FeedbackList";
+import { useDeleteFeedback, useFeedbackList } from "../features/feedback/useFeedback";
 
 export function FeedbackPage() {
   const { data, isLoading, error } = useFeedbackList();

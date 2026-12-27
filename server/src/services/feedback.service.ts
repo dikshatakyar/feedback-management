@@ -1,6 +1,6 @@
-import type { FeedbackRepo } from '../db/feedback.repo.js';
-import { AppError } from '../middleware/errors.js';
-import type { CreateFeedbackInput } from '../schemas/feedback.schema.js';
+import type { FeedbackRepo } from "../db/feedback.repo.js";
+import { AppError } from "../middleware/errors.js";
+import type { CreateFeedbackInput } from "../schemas/feedback.schema.js";
 
 export function createFeedbackService(repo: FeedbackRepo) {
   return {
@@ -14,7 +14,7 @@ export function createFeedbackService(repo: FeedbackRepo) {
 
     remove(id: number) {
       if (!repo.remove(id)) {
-        throw new AppError(404, 'NOT_FOUND', 'Feedback not found');
+        throw new AppError(404, "NOT_FOUND", "Feedback not found");
       }
     },
   };

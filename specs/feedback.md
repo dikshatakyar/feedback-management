@@ -7,6 +7,7 @@ Anyone using Pulse can leave a short message with a 1–5 rating, see all feedba
 ## Acceptance criteria
 
 **Submit**
+
 - **FB-1** A valid submission (message of 1–1000 chars after trimming, integer rating 1–5) is stored and returned as 201 `{ id, message, rating, createdAt }`.
 - **FB-2** An empty or whitespace-only message, a message over 1000 chars, or a missing, non-integer, or out-of-range rating returns 400 `VALIDATION_ERROR`, and nothing is stored.
 - **FB-3** While submitting, the button is disabled and reads "Sending…".
@@ -14,10 +15,12 @@ Anyone using Pulse can leave a short message with a 1–5 rating, see all feedba
 - **FB-5** On failure, the server's error message shows inline (`role="alert"`) and the input is kept.
 
 **List**
+
 - **FB-6** The page lists all feedback newest first, showing the message, the rating as `n/5`, and the creation time.
 - **FB-7** The list shows "Loading…" while loading, "No feedback yet." when empty, and the error message (`role="alert"`) when loading fails.
 
 **Delete**
+
 - **FB-8** Each item has a trash icon button with an accessible name ("Delete feedback").
 - **FB-9** Clicking it asks for confirmation ("Delete this feedback? This can't be undone."). Cancelling sends no request.
 - **FB-10** On confirmation, the feedback is permanently removed, the API returns 204 with no body, and the list refreshes. Deleting the last item shows "No feedback yet."
@@ -27,11 +30,11 @@ Anyone using Pulse can leave a short message with a 1–5 rating, see all feedba
 
 ## API
 
-| Method | Path | Body | Success | Errors |
-|---|---|---|---|---|
-| `GET` | `/api/feedback` | — | 200 `Feedback[]` | 500 |
-| `POST` | `/api/feedback` | `{ message, rating }` | 201 `Feedback` | 400 `VALIDATION_ERROR`, 500 |
-| `DELETE` | `/api/feedback/:id` | — | 204 | 400 `VALIDATION_ERROR`, 404 `NOT_FOUND`, 500 |
+| Method   | Path                | Body                  | Success          | Errors                                       |
+| -------- | ------------------- | --------------------- | ---------------- | -------------------------------------------- |
+| `GET`    | `/api/feedback`     | —                     | 200 `Feedback[]` | 500                                          |
+| `POST`   | `/api/feedback`     | `{ message, rating }` | 201 `Feedback`   | 400 `VALIDATION_ERROR`, 500                  |
+| `DELETE` | `/api/feedback/:id` | —                     | 204              | 400 `VALIDATION_ERROR`, 404 `NOT_FOUND`, 500 |
 
 ## Data
 

@@ -1,5 +1,5 @@
-import type { ErrorRequestHandler } from 'express';
-import { AppError } from './errors.js';
+import type { ErrorRequestHandler } from "express";
+import { AppError } from "./errors.js";
 
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof AppError) {
@@ -7,5 +7,5 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     return;
   }
   console.error(err);
-  res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Something went wrong' } });
+  res.status(500).json({ error: { code: "INTERNAL_ERROR", message: "Something went wrong" } });
 };

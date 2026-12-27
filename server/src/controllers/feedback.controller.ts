@@ -1,5 +1,5 @@
-import type { RequestHandler } from 'express';
-import type { FeedbackService } from '../services/feedback.service.js';
+import type { RequestHandler } from "express";
+import type { FeedbackService } from "../services/feedback.service.js";
 
 export function createFeedbackController(service: FeedbackService) {
   const create: RequestHandler = (req, res) => {

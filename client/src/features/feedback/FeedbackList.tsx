@@ -1,5 +1,5 @@
-import { TrashIcon } from '../../icons/TrashIcon';
-import type { Feedback } from './feedback-api';
+import { TrashIcon } from "../../icons/TrashIcon";
+import type { Feedback } from "./feedback-api";
 
 type Props = {
   items: Feedback[] | undefined;
@@ -10,10 +10,22 @@ type Props = {
   deleteError: Error | null;
 };
 
-export function FeedbackList({ items, isLoading, error, onDelete, deletingIds, deleteError }: Props) {
+export function FeedbackList({
+  items,
+  isLoading,
+  error,
+  onDelete,
+  deletingIds,
+  deleteError,
+}: Props) {
   if (isLoading) return <p>Loading…</p>;
   // A failed refresh keeps the list we already have; only a failed first load replaces it.
-  if (error && !items) return <p role="alert" className="error">{error.message}</p>;
+  if (error && !items)
+    return (
+      <p role="alert" className="error">
+        {error.message}
+      </p>
+    );
 
   function confirmDelete(id: number) {
     if (window.confirm("Delete this feedback? This can't be undone.")) onDelete(id);
@@ -21,8 +33,16 @@ export function FeedbackList({ items, isLoading, error, onDelete, deletingIds, d
 
   return (
     <>
-      {deleteError && <p role="alert" className="error">{deleteError.message}</p>}
-      {error && <p role="alert" className="error">{error.message}</p>}
+      {deleteError && (
+        <p role="alert" className="error">
+          {deleteError.message}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="error">
+          {error.message}
+        </p>
+      )}
       {!items?.length ? (
         <p>No feedback yet.</p>
       ) : (
@@ -31,7 +51,9 @@ export function FeedbackList({ items, isLoading, error, onDelete, deletingIds, d
             <li key={f.id} className="feedback-item">
               <div>
                 <p>{f.message}</p>
-                <span className="meta">Rating: {f.rating}/5 · {f.createdAt}</span>
+                <span className="meta">
+                  Rating: {f.rating}/5 · {f.createdAt}
+                </span>
               </div>
               <button
                 type="button"
