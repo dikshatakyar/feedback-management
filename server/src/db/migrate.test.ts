@@ -28,30 +28,21 @@ describe("migrate", () => {
   it("enforces sentiment CHECK constraint", () => {
     const db = openDatabase(":memory:");
     // Valid sentiments should work
-    db.run("INSERT INTO feedback (message, rating, sentiment) VALUES (?, ?, ?)", [
-      "Test",
-      5,
-      "positive",
-    ]);
-    db.run("INSERT INTO feedback (message, rating, sentiment) VALUES (?, ?, ?)", [
-      "Test",
-      3,
-      "neutral",
-    ]);
-    db.run("INSERT INTO feedback (message, rating, sentiment) VALUES (?, ?, ?)", [
-      "Test",
-      1,
-      "negative",
-    ]);
+    db.run("INSERT INTO feedback (message, sentiment) VALUES (?, ?)", ["Test", "positive"]);
+    db.run("INSERT INTO feedback (message, sentiment) VALUES (?, ?)", ["Test", "neutral"]);
+    db.run("INSERT INTO feedback (message, sentiment) VALUES (?, ?)", ["Test", "negative"]);
 
     // Invalid sentiment should fail
     expect(() =>
-      db.run("INSERT INTO feedback (message, rating, sentiment) VALUES (?, ?, ?)", [
-        "Test",
-        3,
-        "invalid",
-      ])
+      db.run("INSERT INTO feedback (message, sentiment) VALUES (?, ?)", ["Test", "invalid"])
     ).toThrow();
+  });
+
+  it("removes rating column in migration 3", () => {
+    const db = openDatabase(":memory:");
+    const columns = db.all("PRAGMA table_info(feedback)") as Array<{ name: string }>;
+    const ratingColumn = columns.find((col) => col.name === "rating");
+    expect(ratingColumn).toBeUndefined();
   });
 
   it("backfills sentiment for pre-existing feedback based on rating", () => {
@@ -84,5 +75,25 @@ describe("migrate", () => {
     expect(feedback[2]).toEqual({ rating: 1, sentiment: "negative" }); // rating 1 → negative
     expect(feedback[3]).toEqual({ rating: 4, sentiment: "positive" }); // rating 4 → positive
     expect(feedback[4]).toEqual({ rating: 2, sentiment: "negative" }); // rating 2 → negative
+
+    // Run migration 3 to remove rating column
+    db.exec(migrations[2]);
+    db.exec("PRAGMA user_version = 3");
+
+    // Verify rating column is gone
+    const columnsAfter = db.all("PRAGMA table_info(feedback)") as Array<{ name: string }>;
+    expect(columnsAfter.find((col) => col.name === "rating")).toBeUndefined();
+
+    // Verify sentiment data is preserved
+    const feedbackAfter = db.all("SELECT sentiment FROM feedback ORDER BY id") as Array<{
+      sentiment: string;
+    }>;
+    expect(feedbackAfter.map((f) => f.sentiment)).toEqual([
+      "positive",
+      "neutral",
+      "negative",
+      "positive",
+      "negative",
+    ]);
   });
 });

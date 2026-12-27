@@ -2,22 +2,22 @@
 
 **Status:** Implemented
 
-Anyone using Pulse can leave a short message with a 1–5 rating, see all feedback newest first, and delete feedback. Each feedback submission is automatically analyzed for sentiment (positive, negative, or neutral).
+Anyone using Pulse can leave a short message, see all feedback newest first, and delete feedback. Each feedback submission is automatically analyzed for sentiment (positive, negative, or neutral).
 
 ## Acceptance criteria
 
 **Submit**
 
-- **FB-1** A valid submission (message of 1–1000 chars after trimming, integer rating 1–5) is stored and returned as 201 `{ id, message, rating, sentiment, createdAt }`.
-- **FB-2** An empty or whitespace-only message, a message over 1000 chars, or a missing, non-integer, or out-of-range rating returns 400 `VALIDATION_ERROR`, and nothing is stored.
+- **FB-1** A valid submission (message of 1–1000 chars after trimming) is stored and returned as 201 `{ id, message, sentiment, createdAt }`.
+- **FB-2** An empty or whitespace-only message, or a message over 1000 chars returns 400 `VALIDATION_ERROR`, and nothing is stored.
 - **FB-3** While submitting, the button is disabled and reads "Sending…".
-- **FB-4** On success, the message field clears (the rating is kept) and the list refreshes.
+- **FB-4** On success, the message field clears and the list refreshes.
 - **FB-5** On failure, the server's error message shows inline (`role="alert"`) and the input is kept.
 - **FB-14** The sentiment is automatically calculated from the message text and stored without user input.
 
 **List**
 
-- **FB-6** The page lists all feedback newest first, showing the message, the rating as `n/5`, the sentiment badge, and the creation time.
+- **FB-6** The page lists all feedback newest first, showing the message, the sentiment badge, and the creation time.
 - **FB-7** The list shows "Loading…" while loading, "No feedback yet." when empty, and the error message (`role="alert"`) when loading fails.
 - **FB-15** Each feedback item displays a sentiment badge: green for positive, red for negative, gray for neutral.
 
@@ -32,17 +32,19 @@ Anyone using Pulse can leave a short message with a 1–5 rating, see all feedba
 
 ## API
 
-| Method   | Path                | Body                  | Success          | Errors                                       |
-| -------- | ------------------- | --------------------- | ---------------- | -------------------------------------------- |
-| `GET`    | `/api/feedback`     | —                     | 200 `Feedback[]` | 500                                          |
-| `POST`   | `/api/feedback`     | `{ message, rating }` | 201 `Feedback`   | 400 `VALIDATION_ERROR`, 500                  |
-| `DELETE` | `/api/feedback/:id` | —                     | 204              | 400 `VALIDATION_ERROR`, 404 `NOT_FOUND`, 500 |
+| Method   | Path                | Body          | Success          | Errors                                       |
+| -------- | ------------------- | ------------- | ---------------- | -------------------------------------------- |
+| `GET`    | `/api/feedback`     | —             | 200 `Feedback[]` | 500                                          |
+| `POST`   | `/api/feedback`     | `{ message }` | 201 `Feedback`   | 400 `VALIDATION_ERROR`, 500                  |
+| `DELETE` | `/api/feedback/:id` | —             | 204              | 400 `VALIDATION_ERROR`, 404 `NOT_FOUND`, 500 |
 
 ## Data
 
 Migration 1 creates the `feedback` table: `id`, `message`, `rating` with `CHECK (rating BETWEEN 1 AND 5)`, and `created_at`.
 
 Migration 2 adds the `sentiment` column (TEXT) with `CHECK (sentiment IN ('positive', 'negative', 'neutral'))`. The sentiment is automatically calculated by the server using the `sentiment` npm package, which analyzes text locally without any API calls.
+
+Migration 3 removes the `rating` column now that sentiment analysis is the primary indicator. SQLite requires recreating the table: create new table with desired schema, copy data, drop old table, rename new table.
 
 Delete needs no migration.
 

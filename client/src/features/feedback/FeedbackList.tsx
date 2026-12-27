@@ -71,7 +71,6 @@ export function FeedbackList({
                 <div>
                   <p>{f.message}</p>
                   <span className="meta">
-                    Rating: {f.rating}/5 ·{" "}
                     <span className={sentiment.className}>{sentiment.label}</span> · {f.createdAt}
                   </span>
                 </div>

@@ -5,12 +5,11 @@ export type SentimentType = "positive" | "negative" | "neutral";
 export type Feedback = {
   id: number;
   message: string;
-  rating: number;
   sentiment: SentimentType;
   createdAt: string;
 };
 
-export type NewFeedback = Pick<Feedback, "message" | "rating">;
+export type NewFeedback = Pick<Feedback, "message">;
 
 export const listFeedback = () => apiRequest<Feedback[]>("/feedback");
 

@@ -18,4 +18,16 @@ export const migrations: string[] = [
      WHEN rating <= 2 THEN 'negative'
      ELSE 'neutral'
    END WHERE sentiment = 'neutral'`,
+  // Remove the rating column as sentiment analysis is now the primary indicator.
+  // SQLite doesn't support DROP COLUMN directly, so we recreate the table.
+  `CREATE TABLE feedback_new (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    message TEXT NOT NULL,
+    sentiment TEXT NOT NULL DEFAULT 'neutral' CHECK (sentiment IN ('positive', 'negative', 'neutral')),
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  INSERT INTO feedback_new (id, message, sentiment, created_at)
+  SELECT id, message, sentiment, created_at FROM feedback;
+  DROP TABLE feedback;
+  ALTER TABLE feedback_new RENAME TO feedback;`,
 ];

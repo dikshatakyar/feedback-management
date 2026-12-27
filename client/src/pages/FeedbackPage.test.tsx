@@ -6,7 +6,6 @@ import { FeedbackPage } from "./FeedbackPage";
 const item = (id: number, message: string) => ({
   id,
   message,
-  rating: 4,
   sentiment: "neutral" as const,
   createdAt: "2026-01-01",
 });

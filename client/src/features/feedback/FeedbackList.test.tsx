@@ -7,21 +7,18 @@ const items = [
   {
     id: 1,
     message: "Great app",
-    rating: 5,
     sentiment: "positive" as const,
     createdAt: "2026-01-01",
   },
   {
     id: 2,
     message: "Needs work",
-    rating: 2,
     sentiment: "negative" as const,
     createdAt: "2026-01-02",
   },
   {
     id: 3,
     message: "It's okay",
-    rating: 3,
     sentiment: "neutral" as const,
     createdAt: "2026-01-03",
   },
