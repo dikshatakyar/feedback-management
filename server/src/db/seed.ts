@@ -1,6 +1,7 @@
 // Dev-only: fills an empty feedback table with sample rows. Run with `npm run seed`.
 import { openDatabase } from "./database.js";
 import { createFeedbackRepo } from "./feedback.repo.js";
+import { createFeedbackService } from "../services/feedback.service.js";
 
 const samples = [
   { message: "Love the new dashboard, much easier to scan.", rating: 5 },
@@ -15,11 +16,12 @@ const samples = [
 
 const db = openDatabase(process.env.DB_PATH ?? "pulse.db");
 const repo = createFeedbackRepo(db);
+const service = createFeedbackService(repo);
 
 if (repo.list().length > 0) {
   console.log("Feedback table is not empty; skipping seed.");
 } else {
-  samples.forEach((s) => repo.insert(s));
+  samples.forEach((s) => service.submit(s));
   console.log(`Seeded ${samples.length} feedback rows.`);
 }
 

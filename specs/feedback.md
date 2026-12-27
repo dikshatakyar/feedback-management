@@ -2,22 +2,24 @@
 
 **Status:** Implemented
 
-Anyone using Pulse can leave a short message with a 1–5 rating, see all feedback newest first, and delete feedback.
+Anyone using Pulse can leave a short message with a 1–5 rating, see all feedback newest first, and delete feedback. Each feedback submission is automatically analyzed for sentiment (positive, negative, or neutral).
 
 ## Acceptance criteria
 
 **Submit**
 
-- **FB-1** A valid submission (message of 1–1000 chars after trimming, integer rating 1–5) is stored and returned as 201 `{ id, message, rating, createdAt }`.
+- **FB-1** A valid submission (message of 1–1000 chars after trimming, integer rating 1–5) is stored and returned as 201 `{ id, message, rating, sentiment, createdAt }`.
 - **FB-2** An empty or whitespace-only message, a message over 1000 chars, or a missing, non-integer, or out-of-range rating returns 400 `VALIDATION_ERROR`, and nothing is stored.
 - **FB-3** While submitting, the button is disabled and reads "Sending…".
 - **FB-4** On success, the message field clears (the rating is kept) and the list refreshes.
 - **FB-5** On failure, the server's error message shows inline (`role="alert"`) and the input is kept.
+- **FB-14** The sentiment is automatically calculated from the message text and stored without user input.
 
 **List**
 
-- **FB-6** The page lists all feedback newest first, showing the message, the rating as `n/5`, and the creation time.
+- **FB-6** The page lists all feedback newest first, showing the message, the rating as `n/5`, the sentiment badge, and the creation time.
 - **FB-7** The list shows "Loading…" while loading, "No feedback yet." when empty, and the error message (`role="alert"`) when loading fails.
+- **FB-15** Each feedback item displays a sentiment badge: green for positive, red for negative, gray for neutral.
 
 **Delete**
 
@@ -40,11 +42,17 @@ Anyone using Pulse can leave a short message with a 1–5 rating, see all feedba
 
 Migration 1 creates the `feedback` table: `id`, `message`, `rating` with `CHECK (rating BETWEEN 1 AND 5)`, and `created_at`.
 
+Migration 2 adds the `sentiment` column (TEXT) with `CHECK (sentiment IN ('positive', 'negative', 'neutral'))`. The sentiment is automatically calculated by the server using the `sentiment` npm package, which analyzes text locally without any API calls.
+
 Delete needs no migration.
 
 ## Decisions
 
 - **Rating range is enforced twice:** by Zod (a clean 400 for the client) and by a SQL `CHECK` (integrity even for writes that bypass the API).
+- **Sentiment values are enforced by SQL CHECK:** ensures data integrity even if the service layer is bypassed.
+- **Sentiment analysis uses the `sentiment` npm package:** a simple, local, free library that works offline. No API keys, no rate limits, no network dependencies. Perfect for educational purposes and small-scale feedback analysis.
+- **Sentiment is calculated in the service layer:** the controller receives user input, the service analyzes and enriches it with sentiment, then passes it to the repository. This keeps business logic out of controllers and repositories.
+- **Sentiment algorithm is score-based:** positive words add to the score, negative words subtract. Score > 0 is positive, < 0 is negative, = 0 is neutral. Simple and transparent.
 - **Newest first by `id DESC`, not `created_at`:** ids are monotonic, and `datetime('now')` has only one-second resolution.
 - **The service holds business rules** (for delete, turning "no row removed" into a 404), so they stay out of the controller.
 - **Delete is permanent:** soft delete would need a migration, and nothing asks for restore.
@@ -54,7 +62,7 @@ Delete needs no migration.
 
 ## Out of scope
 
-Editing feedback; undo or restore after delete; bulk delete; authentication (so anyone who can open the app can delete any feedback); search, filtering, and pagination; tags, categories, and triage workflow; export; dark mode.
+Editing feedback; undo or restore after delete; bulk delete; authentication (so anyone who can open the app can delete any feedback); search, filtering, and pagination; tags, categories, and triage workflow; export; dark mode; manual sentiment override; sentiment trend analysis; multi-language sentiment analysis (the library is English-focused).
 
 ## Known gaps
 
@@ -63,3 +71,4 @@ Editing feedback; undo or restore after delete; bulk delete; authentication (so 
 - The >1000-char and missing-rating cases (FB-2) aren't covered in the API test.
 - No automated test for the list becoming empty after deleting the last item (FB-10); checked manually in the browser.
 - If the API is down, a failed delete shows "Request failed" twice: once for the delete and once for the list refresh.
+- Sentiment analysis accuracy depends on the simplicity of the algorithm; complex sarcasm or context-dependent sentiment may not be detected correctly.

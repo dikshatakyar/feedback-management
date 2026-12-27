@@ -15,4 +15,41 @@ describe("migrate", () => {
     const db = openDatabase(":memory:");
     expect(() => migrate(db)).not.toThrow();
   });
+
+  it("adds sentiment column in migration 2", () => {
+    const db = openDatabase(":memory:");
+    const columns = db.all("PRAGMA table_info(feedback)") as Array<{ name: string; type: string }>;
+    const sentimentColumn = columns.find((col) => col.name === "sentiment");
+    expect(sentimentColumn).toBeDefined();
+    expect(sentimentColumn?.type).toBe("TEXT");
+  });
+
+  it("enforces sentiment CHECK constraint", () => {
+    const db = openDatabase(":memory:");
+    // Valid sentiments should work
+    db.run("INSERT INTO feedback (message, rating, sentiment) VALUES (?, ?, ?)", [
+      "Test",
+      5,
+      "positive",
+    ]);
+    db.run("INSERT INTO feedback (message, rating, sentiment) VALUES (?, ?, ?)", [
+      "Test",
+      3,
+      "neutral",
+    ]);
+    db.run("INSERT INTO feedback (message, rating, sentiment) VALUES (?, ?, ?)", [
+      "Test",
+      1,
+      "negative",
+    ]);
+
+    // Invalid sentiment should fail
+    expect(() =>
+      db.run("INSERT INTO feedback (message, rating, sentiment) VALUES (?, ?, ?)", [
+        "Test",
+        3,
+        "invalid",
+      ])
+    ).toThrow();
+  });
 });

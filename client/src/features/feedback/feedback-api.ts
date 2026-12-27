@@ -1,9 +1,12 @@
 import { apiRequest } from "../../lib/api";
 
+export type SentimentType = "positive" | "negative" | "neutral";
+
 export type Feedback = {
   id: number;
   message: string;
   rating: number;
+  sentiment: SentimentType;
   createdAt: string;
 };
 

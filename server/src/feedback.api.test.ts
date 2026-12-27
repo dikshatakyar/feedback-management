@@ -62,4 +62,68 @@ describe("feedback API", () => {
       expect(list.body).toHaveLength(1);
     }
   );
+
+  describe("sentiment analysis", () => {
+    it("assigns positive sentiment to positive feedback", async () => {
+      const res = await request(app)
+        .post("/api/feedback")
+        .send({ message: "Great job! I love this app!", rating: 5 })
+        .expect(201);
+      expect(res.body.sentiment).toBe("positive");
+    });
+
+    it("assigns negative sentiment to negative feedback", async () => {
+      const res = await request(app)
+        .post("/api/feedback")
+        .send({ message: "Terrible experience. I hate this.", rating: 1 })
+        .expect(201);
+      expect(res.body.sentiment).toBe("negative");
+    });
+
+    it("assigns neutral sentiment to neutral feedback", async () => {
+      const res = await request(app)
+        .post("/api/feedback")
+        .send({ message: "The app exists and works.", rating: 3 })
+        .expect(201);
+      expect(res.body.sentiment).toBe("neutral");
+    });
+
+    it("handles empty-like messages (single word)", async () => {
+      const res = await request(app)
+        .post("/api/feedback")
+        .send({ message: "okay", rating: 3 })
+        .expect(201);
+      expect(["positive", "negative", "neutral"]).toContain(res.body.sentiment);
+    });
+
+    it("handles very long messages", async () => {
+      const longMessage = "great ".repeat(100) + "product";
+      const res = await request(app)
+        .post("/api/feedback")
+        .send({ message: longMessage, rating: 5 })
+        .expect(201);
+      expect(res.body.sentiment).toBe("positive");
+    });
+
+    it("handles special characters and emojis", async () => {
+      const res = await request(app)
+        .post("/api/feedback")
+        .send({ message: "Amazing!!! 🎉🎉🎉 ❤️", rating: 5 })
+        .expect(201);
+      expect(res.body.sentiment).toBe("positive");
+    });
+
+    it("includes sentiment in list results", async () => {
+      await request(app).post("/api/feedback").send({ message: "Great!", rating: 5 }).expect(201);
+      await request(app).post("/api/feedback").send({ message: "Bad!", rating: 1 }).expect(201);
+
+      const list = await request(app).get("/api/feedback").expect(200);
+      expect(list.body).toHaveLength(2);
+      expect(
+        list.body.every((f: { sentiment: string }) =>
+          ["positive", "negative", "neutral"].includes(f.sentiment)
+        )
+      ).toBe(true);
+    });
+  });
 });

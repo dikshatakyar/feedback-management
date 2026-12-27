@@ -7,4 +7,8 @@ export const migrations: string[] = [
     rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   )`,
+  // Add sentiment analysis column to feedback table.
+  // Sentiment is automatically calculated from the message text.
+  // Values: 'positive', 'negative', or 'neutral'.
+  `ALTER TABLE feedback ADD COLUMN sentiment TEXT CHECK (sentiment IN ('positive', 'negative', 'neutral'))`,
 ];

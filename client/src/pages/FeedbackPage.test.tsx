@@ -3,7 +3,13 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FeedbackPage } from "./FeedbackPage";
 
-const item = (id: number, message: string) => ({ id, message, rating: 4, createdAt: "2026-01-01" });
+const item = (id: number, message: string) => ({
+  id,
+  message,
+  rating: 4,
+  sentiment: "neutral" as const,
+  createdAt: "2026-01-01",
+});
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
 const noContent = () => new Response(null, { status: 204 });
 

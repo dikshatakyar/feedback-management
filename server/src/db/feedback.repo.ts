@@ -1,23 +1,28 @@
 import type { Db } from "./database.js";
 
+// Sentiment values: positive, negative, or neutral
+// Automatically calculated from message text using sentiment analysis
+export type SentimentType = "positive" | "negative" | "neutral";
+
 export type Feedback = {
   id: number;
   message: string;
   rating: number;
+  sentiment: SentimentType;
   createdAt: string;
 };
 
-export type NewFeedback = Pick<Feedback, "message" | "rating">;
+export type NewFeedback = Pick<Feedback, "message" | "rating" | "sentiment">;
 
-const COLUMNS = "id, message, rating, created_at AS createdAt";
+const COLUMNS = "id, message, rating, sentiment, created_at AS createdAt";
 
 export function createFeedbackRepo(db: Db) {
   return {
-    insert({ message, rating }: NewFeedback): Feedback {
-      const { lastInsertRowid } = db.run("INSERT INTO feedback (message, rating) VALUES (?, ?)", [
-        message,
-        rating,
-      ]);
+    insert({ message, rating, sentiment }: NewFeedback): Feedback {
+      const { lastInsertRowid } = db.run(
+        "INSERT INTO feedback (message, rating, sentiment) VALUES (?, ?, ?)",
+        [message, rating, sentiment]
+      );
       return db.get(`SELECT ${COLUMNS} FROM feedback WHERE id = ?`, [lastInsertRowid]) as Feedback;
     },
 
