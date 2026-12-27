@@ -16,6 +16,7 @@
     "format": "prettier --write \"**/*.{ts,tsx,json,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,json,md}\"",
     "test": "npm test --workspaces --if-present",
+    "validate": "npm run typecheck && npm test",
     "prepare": "husky"
   },
   "devDependencies": {

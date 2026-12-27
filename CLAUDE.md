@@ -12,7 +12,9 @@ Stack: React 18 + Vite + TanStack Query / Express 5 + Zod / SQLite (`node-sqlite
 - `npm run lint` — Lint all TypeScript files
 - `npm run lint:fix` — Auto-fix linting issues
 - `npm run format` — Format all code with Prettier
+- `npm run format:check` — Check formatting without changes
 - `npm test` — Run all tests
+- `npm run validate` — Run typecheck + tests (use before pushing)
 
 **Per-workspace** (`server/` and `client/`):
 
@@ -21,7 +23,12 @@ Stack: React 18 + Vite + TanStack Query / Express 5 + Zod / SQLite (`node-sqlite
 - `npm test` — Run tests for this workspace
 - Server only: `npm run seed` — Seed database
 
-**Quality gates**: Pre-commit hooks run typecheck, lint, and format automatically. CI should run typecheck + lint + test.
+**Quality gates**:
+
+- **Pre-commit**: Auto-formats and lints staged files (fast, ~1 second)
+- **Pre-push**: Runs full validation - typecheck + all tests (blocks push if failures)
+- **Manual**: Run `npm run validate` anytime to check typecheck + tests
+- CI should run typecheck + lint + test on all branches
 
 ## Patterns
 
@@ -38,5 +45,5 @@ The feedback feature is the reference implementation. Copy its shape for new wor
 ## Working rules
 
 - Ask when a product decision is ambiguous. Don't add features, dependencies, or abstractions that weren't asked for.
-- Run `npm run typecheck` and `npm test` in each affected package before declaring work done, and report results honestly.
-- Linting and formatting are enforced automatically via pre-commit hooks. Use `npm run lint:fix` and `npm run format` to clean up code before committing.
+- Run `npm run validate` before pushing to verify typecheck + tests pass.
+- Formatting happens automatically on commit. Manual: `npm run format` or `npm run lint:fix`.

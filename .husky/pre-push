@@ -1,0 +1,2 @@
+echo "🔍 Running validation checks before push..."
+npm run validate
